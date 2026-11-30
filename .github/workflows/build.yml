@@ -1,0 +1,27 @@
+name: Build Windows installer
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyinstaller
+      - run: python -m py_compile karthik_blue_light.py
+      - run: pyinstaller --onefile --noconsole --name "Karthik Blue Light" karthik_blue_light.py
+      - name: Build installer
+        run: '& "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss'
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Karthik Blue Light v1.0.${{ github.run_number }}
+          files: |
+            installer/KarthikBlueLight-Setup.exe
+            dist/Karthik Blue Light.exe
